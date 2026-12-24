@@ -16,7 +16,7 @@ In a command, `<skill>` is the folder of this file. The other skills of the set 
 
 ## Five targets
 
-In 845 launch videos on X, only 1 in 4 does the first three things. Those videos got 31% more likes and 59% more saves for each view. For startups with one video it was 51% and 89%.
+In 845 launch videos on X, only 1 in 4 stays inside the limits of the first three (product by 10 s, problem of 8 s or less, demo of 35% or more). Those videos got 31% more likes and 59% more saves for each view. For startups with one video it was 51% and 89%.
 
 | | Target | What we measured |
 |---|---|---|

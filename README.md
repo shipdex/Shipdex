@@ -52,7 +52,7 @@ Each skill also works alone.
 
 ## Where the rules come from
 
-We measured 907 real launch videos. Then we compared the 845 videos on X with 5,000 views or more. The first three rules together went with 31% more likes and 59% more saves for each view. Only 1 in 4 videos follows all three.
+We measured 907 real launch videos. Then we compared the 845 videos on X with 5,000 views or more. Only 1 in 4 shows the product by 10 s, keeps the problem to 8 s and gives 35% or more of the film to the demo. Those videos got 31% more likes and 59% more saves for each view.
 
 | | Target | What we measured |
 |---|---|---|
