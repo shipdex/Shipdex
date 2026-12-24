@@ -1,0 +1,11 @@
+{
+  "name": "shipdex",
+  "owner": { "name": "Shipdex" },
+  "plugins": [
+    {
+      "name": "shipdex",
+      "source": "./",
+      "description": "Six skills that make a launch video for a SaaS or AI product, from the idea to the MP4 and the post."
+    }
+  ]
+}

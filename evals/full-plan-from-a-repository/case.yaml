@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: full-plan-from-a-repository
+expected_outcome: |
+  A brief, a checked script and a storyboard in launch-video/, built on one strong moment of the product, with real numbers from the repository and the look of src/message.html. No film is built.
+context:
+  scaffold_script: place-files.sh

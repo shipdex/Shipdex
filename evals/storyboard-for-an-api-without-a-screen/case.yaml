@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: storyboard-for-an-api-without-a-screen
+expected_outcome: |
+  A storyboard with one visual idea in one sentence, a look, and one row for each shot. It shows the one call and then what a real customer sees, not abstract pictures.
+context:
+  scaffold_script: place-files.sh

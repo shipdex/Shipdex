@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: is-this-video-ready-to-post
+expected_outcome: |
+  A clear 'fix first' with the black start and the short end card, each with its seconds and an exact repair, and an honest note that the sound was not heard.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+evals/results/
+/launch-video/
+*-check/
+stills/
+*.mp4
+!evals/*/files/*.mp4

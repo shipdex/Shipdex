@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: x-post-for-a-finished-video
+expected_outcome: |
+  One post of 280 characters or fewer with a first line of 8 words or fewer that adds something to the opening of the video, plus two other first lines, answers for the thread, and nothing published.
+context:
+  scaffold_script: place-files.sh

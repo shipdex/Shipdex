@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: openings-for-a-command-line-tool
+expected_outcome: |
+  Three openings with three different first pictures, each with the seconds, the line on the screen and the fact that must be true, and one clear recommendation. The terminal or its result is visible in the first 5 seconds of each one.
+context:
+  scaffold_script: place-files.sh
