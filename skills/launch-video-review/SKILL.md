@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Node.js 18 or newer and FFmpeg (ffmpeg and ffprobe).
 metadata:
   author: Shipdex
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Launch video review

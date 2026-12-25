@@ -62,16 +62,20 @@ function ffmpeg(args, keep = false) {
 export class Browser {
   static async open() {
     const b = new Browser(), profile = mkdtempSync(join(tmpdir(), "film-"));
-    b.process = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--mute-audio", "--allow-file-access-from-files", "--force-color-profile=srgb", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--autoplay-policy=no-user-gesture-required", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-    b.close = () => new Promise((done) => { b.process.once("exit", () => { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); done(); }); b.process.kill(); });
+    b.process = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-updater-scheduler", "--hide-scrollbars", "--mute-audio", "--allow-file-access-from-files", "--force-color-profile=srgb", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--autoplay-policy=no-user-gesture-required", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+    const stopped = new Promise((done) => b.process.once("exit", done));
+    // A helper of the browser, for example its updater, can hold this pipe open for many minutes. Without destroy(), Node waits for it.
+    b.close = async () => { b.process.kill(); await stopped; b.process.stderr.destroy(); rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+    const giveUp = async (e) => { await b.close(); throw e; };
     const address = await new Promise((done, fail) => {
       let text = "";
       b.process.stderr.on("data", (d) => { text += d; const m = text.match(/DevTools listening on (ws:\S+)/); if (m) done(m[1]); });
       b.process.on("exit", () => fail(new Error(`The browser stopped: ${text.trim().split("\n").at(-1)}`)));
       setTimeout(() => fail(new Error("The browser did not start in 30 seconds.")), 30000).unref();
-    });
+    }).catch(giveUp);
     b.socket = new WebSocket(address); b.calls = new Map(); b.events = []; b.id = 0;
-    await new Promise((done, fail) => { b.socket.onopen = done; b.socket.onerror = () => fail(new Error("Cannot talk to the browser.")); });
+    await new Promise((done, fail) => { b.socket.onopen = done; b.socket.onerror = () => fail(new Error("Cannot talk to the browser.")); }).catch(giveUp);
+    b.socket.onclose = () => b.calls.forEach((call) => call.fail(new Error("The browser stopped.")));
     b.socket.onmessage = ({ data }) => {
       const m = JSON.parse(data), call = b.calls.get(m.id);
       if (call) { b.calls.delete(m.id); m.error ? call.fail(new Error(m.error.message)) : call.done(m.result); }
@@ -79,7 +83,7 @@ export class Browser {
     };
     return b;
   }
-  send(method, params = {}, sessionId) { return new Promise((done, fail) => { const id = ++this.id; this.calls.set(id, { done, fail }); this.socket.send(JSON.stringify({ id, method, params, sessionId })); }); }
+  send(method, params = {}, sessionId) { return new Promise((done, fail) => { if (this.socket.readyState > 1) return fail(new Error("The browser stopped.")); const id = ++this.id; this.calls.set(id, { done, fail }); this.socket.send(JSON.stringify({ id, method, params, sessionId })); }); }
 
   /** Opens the film in its own window and waits until it is ready. */
   async page(url, width, height, scale) {
@@ -168,10 +172,10 @@ async function drawFilm(browser, first, url, { size, fps, from, to, workers, qua
       await seek(page, from + i / fps);
       ready.set(i, await shoot(page, quality));
       while (ready.has(written)) { const frame = ready.get(written); ready.delete(written++); if (!encoder.stdin.write(frame)) await new Promise((done) => encoder.stdin.once("drain", done)); }
-      while (i - written > pages.length * 4) await pause();
+      while (next < count && i - written > pages.length * 4) await pause();
       if (process.stderr.isTTY && i % 15 === 0) process.stderr.write(`\r${Math.round((100 * written) / count)}%  `);
     }
-  }))]);
+  }))]).catch((e) => { next = count; encoder.kill("SIGKILL"); throw e; }); // Without this, FFmpeg waits for more pictures and the program does not end.
   encoder.stdin.end();
   await finished;
   if (process.stderr.isTTY) process.stderr.write("\r      \r");

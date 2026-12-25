@@ -5,7 +5,7 @@ license: MIT
 compatibility: The checker needs Node.js 18 or newer. No packages to install.
 metadata:
   author: Shipdex
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Launch video script

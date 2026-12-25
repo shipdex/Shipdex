@@ -5,7 +5,7 @@ license: MIT
 compatibility: Rendering needs Node.js 22 or newer, FFmpeg, and Chrome, Edge or Chromium. No packages to install. The planning and writing steps work without them.
 metadata:
   author: Shipdex
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Launch video

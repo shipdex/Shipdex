@@ -6,10 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
+import { Browser } from "../skills/launch-video/scripts/render.mjs";
 import { FILES, makeTrack } from "../skills/launch-video/scripts/sound.mjs";
 
 const path = (file) => fileURLToPath(new URL(`../skills/${file}`, import.meta.url));
-const node = (file, ...args) => new Promise((done) => execFile(process.execPath, [path(file), ...args], (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr })));
+// A program that does not end is stopped after 5 minutes.
+const node = (file, ...args) => new Promise((done) => execFile(process.execPath, [path(file), ...args], { timeout: 300_000 }, (error, stdout, stderr) => done({ code: error ? error.code ?? error.signal : 0, stdout, stderr })));
 const render = (...args) => node("launch-video/scripts/render.mjs", ...args);
 const works = (command) => spawnSync(command, ["-version"]).status === 0;
 const folder = mkdtempSync(join(tmpdir(), "film-test-")), film = join(folder, "film.html"), bad = join(folder, "bad.html");
@@ -41,6 +43,33 @@ test("a wrong name on the stage gives a clear message", { skip: !ready && "Chrom
   const { code, stderr } = await render(file, "--check");
   assert.equal(code, 2);
   assert.match(stderr, /Nothing on the stage matches "#nothing"/);
+});
+
+test("the program ends when a helper of the browser stays open, and when the browser stops", { skip: skip || (process.platform === "win32" && "The test browser is a shell script") }, async () => {
+  const browser = await Browser.open(), chrome = browser.process.spawnfile, command = join(folder, "browser.sh"), helper = join(folder, "helper.txt");
+  await browser.close();
+  // After 19 s, Chrome starts its updater. The updater holds the pipe of the browser, and can live for many minutes. Here, sleep does the same.
+  for (const [then, wanted, ...args] of [
+    [`exec "${chrome}" "$@"`, 0, "--check"],
+    ["exit 1", 2, "--check"],
+    [`(sleep 1; kill -9 $$) & exec "${chrome}" "$@"`, 2, "--out", join(folder, "stopped.mp4")],
+  ]) {
+    writeFileSync(command, `#!/bin/sh\nsleep 30 &\necho $! > "${helper}"\n${then}\n`, { mode: 0o755 });
+    process.env.CHROME_PATH = command;
+    const { code, stderr } = await render(film, ...args);
+    process.env.CHROME_PATH = chrome;
+    assert.equal(code, wanted, stderr);
+    if (wanted) assert.match(stderr, /The browser stopped/);
+    assert.doesNotThrow(() => process.kill(Number(readFileSync(helper, "utf8"))), "the program waited for the helper");
+  }
+});
+
+test("an error in the middle of the film ends the program", { skip }, async () => {
+  const file = join(folder, "breaks.html");
+  writeFileSync(file, `<div id="stage"><section id="a">One</section></div><script src="film.js"></script><script>film({ duration: 2 }, (f) => { f.shot("#a", 0, 2).frame((t) => { if (t > 1) throw new Error("It broke after 1 s"); }); })</script>`);
+  const { code, stderr } = await render(file, "--draft");
+  assert.equal(code, 2);
+  assert.match(stderr, /It broke after 1 s/);
 });
 
 test("a render has the right size, format and sound, and the video check reads it", { skip }, async () => {

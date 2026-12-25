@@ -4,7 +4,7 @@ description: Find the idea and the first 5 seconds of a launch video, demo video
 license: MIT
 metadata:
   author: Shipdex
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Launch video hook
