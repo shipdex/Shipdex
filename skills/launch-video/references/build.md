@@ -131,7 +131,7 @@ A voice is your choice. It did not help or hurt when the same company tried both
 - **The user speaks.** A phone close to the mouth in a quiet room is good. Bad sound is worse than a bad picture.
 - **A computer voice.** Use a voice tool that the user already has. Ask before you use a paid service. Do not copy the voice of a real person without a clear yes from that person.
 - Make the voice first. Then set the times of the shots to the voice, not the other way round.
-- **Music.** Ask the user for a file, and ask if they may use it in public and in ads. Do not take a song from the web.
+- **Music.** The user chooses: their own file, or original music that you make with code. Read [music.md](music.md). Do not take a song from the web.
 
 ```bash
 node <skill>/scripts/render.mjs launch-video/film/film.html --voice voice.wav --music track.mp3 --out launch-video/launch.mp4

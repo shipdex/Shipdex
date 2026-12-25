@@ -113,7 +113,7 @@ The film must work without sound. With sound it feels more real.
 - For that one result, a build can come before it: a sound that rises for 1 or 2 s and stops at the result.
 - In the plan, name the sound and its second. The skill `launch-video` gives the best sound for each moment in `references/sounds.md`.
 - No whoosh on each move. No sound for text that comes in.
-- Music starts in the first frame, changes when the product answers the problem, and ends with the end card. It does not stop in the middle of a bar.
+- Music starts in the first frame, changes when the product answers the problem, and ends with the end card. It does not stop in the middle of a bar. The skill `launch-video` can make this music with code: see its `references/music.md`.
 - With a voice, the music is about 15 dB lower than the voice.
 - The full mix is about −14 LUFS, the highest peak −1 dB. LUFS is a measure of how loud people hear it. The bundled film maker does this.
 

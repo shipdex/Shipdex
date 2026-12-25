@@ -4,7 +4,7 @@ description: Turn a video script or an idea into a shot plan with one clear visu
 license: MIT
 metadata:
   author: Shipdex
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Launch video storyboard

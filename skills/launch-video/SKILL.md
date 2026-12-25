@@ -5,7 +5,7 @@ license: MIT
 compatibility: Rendering needs Node.js 22 or newer, FFmpeg, and Chrome, Edge or Chromium. No packages to install. The planning and writing steps work without them.
 metadata:
   author: Shipdex
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Launch video
@@ -96,6 +96,13 @@ node <skill>/scripts/render.mjs launch-video/film/film.html --stills 0,14,26    
 
 Look at the pictures. Then show them to the user. A wrong look costs a minute now and an hour later.
 
+In the same message, let the user choose the music:
+
+1. **Their own file.** They must have the right to use it in public and in ads.
+2. **Music made with code.** You write a small plan, and `music.mjs` makes original music that follows the scenes.
+
+Then read [references/music.md](references/music.md). It has the steps for both. If the user said "just do it", take 2 and say so.
+
 ### 7. Build, check, repeat → `launch-video-review`
 
 Build all shots. Then go around this loop until nothing is wrong:
@@ -119,6 +126,7 @@ End with these lines and nothing long:
 - The video: path, length, size.
 - The post: path.
 - What is real and what is sample data.
+- The music: the file of the user, or made with code. Say that you cannot hear it.
 - What you assumed.
 - The one thing that the user must check before posting.
 

@@ -35,7 +35,7 @@ Open your project and say what you want:
 - "Here is launch.mp4. Is it ready to post?"
 - "Write the X post for this video."
 
-The agent stops two times and asks you: after the 3 openings, and after the first 3 pictures. It never posts anything.
+The agent stops two times and asks you: after the 3 openings, and after the first 3 pictures. The second time, you also choose the music. It never posts anything.
 
 ## The six skills
 
@@ -80,6 +80,13 @@ node Shipdex/skills/launch-video/scripts/render.mjs Shipdex/skills/launch-video/
 
 You get a 28 second sample film for a made-up product. Then change `film.html`. All commands are at the top of [`film.js`](skills/launch-video/assets/film.js).
 
+## Music
+
+You choose:
+
+1. **Your own file.** Check that you may use it in public and in ads.
+2. **Music made with code.** The agent writes a small plan, and [`music.mjs`](skills/launch-video/scripts/music.mjs) makes original music that follows the scenes of your film. There are three styles: synth, piano and soft. [How it works](skills/launch-video/references/music.md).
+
 ## Sound effects
 
 The film maker has 320 sound effects, and [a table with the best sound for each moment](skills/launch-video/references/sounds.md).
@@ -98,6 +105,6 @@ The film maker has 320 sound effects, and [a table with the best sound for each 
 node --test
 ```
 
-The tests check the format of the skills, every link, every example script, the three checkers and a real render. In [`evals/`](evals) there are test cases for the skills themselves. Run them with `claude plugin eval . --scaffold --allow-tools Write Edit Bash`. This uses real model runs, and they cost money.
+The tests check the format of the skills, every link, every example script, the three checkers, the music and a real render. In [`evals/`](evals) there are test cases for the skills themselves. Run them with `claude plugin eval . --scaffold --allow-tools Write Edit Bash`. This uses real model runs, and they cost money.
 
 [MIT license](LICENSE).
