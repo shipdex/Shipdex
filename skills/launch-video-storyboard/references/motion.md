@@ -110,6 +110,8 @@ The film must work without sound. With sound it feels more real.
 
 - Use the small sounds of the interface: a key, a click, a tick for each row. Keep them quiet.
 - One stronger sound for the one important result. Use it once or twice.
+- For that one result, a build can come before it: a sound that rises for 1 or 2 s and stops at the result.
+- In the plan, name the sound and its second. The skill `launch-video` gives the best sound for each moment in `references/sounds.md`.
 - No whoosh on each move. No sound for text that comes in.
 - Music starts in the first frame, changes when the product answers the problem, and ends with the end card. It does not stop in the middle of a bar.
 - With a voice, the music is about 15 dB lower than the voice.

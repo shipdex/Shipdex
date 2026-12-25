@@ -84,7 +84,7 @@ Save `launch-video/storyboard.md`: one visual idea, the look, and one row for ea
 | trust, or a claim that is hard to believe | a founder who shows it, in one take | The user films. You give a shot list |
 | a physical thing | a camera on the thing | The user films. You give a shot list |
 
-If the project already uses Remotion or HyperFrames, stay with that tool. Read [references/build.md](references/build.md) before you build. It has the commands, the recipes, and how to get real screens.
+If the project already uses Remotion or HyperFrames, stay with that tool. Read [references/build.md](references/build.md) before you build. It has the commands, the recipes, and how to get real screens. Read [references/sounds.md](references/sounds.md) when you add sound effects: it gives the best sound for each moment.
 
 ### 6. Make 3 pictures first
 

@@ -1,6 +1,7 @@
-// Makes the sound track of a film: small interface sounds, and optional music and voice. Used by render.mjs.
-import { writeFileSync } from "node:fs";
+// Makes the sound track of a film: interface sounds, sound files, and optional music and voice. Used by render.mjs.
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const RATE = 48000, TAU = Math.PI * 2;
 
@@ -26,13 +27,34 @@ const SOUNDS = {
 };
 function draw(seconds, sample) { const out = new Float32Array(Math.round(seconds * RATE)); for (let i = 0; i < out.length; i++) out[i] = sample(i / RATE); return out; }
 
-export const SOUND_NAMES = Object.keys(SOUNDS);
+const SOUND_FOLDER = fileURLToPath(new URL("../assets/sounds/", import.meta.url));
+/** Sounds from files, by SFX Kit (see SOURCE.md there). The number is the second in the file that must meet the moment: the hit, or the top of a riser. */
+export const FILES = JSON.parse(readFileSync(join(SOUND_FOLDER, "sounds.json"), "utf8"));
 
-/** Writes the interface sounds as a WAV file. */
-export function writeCues(cues, duration, file) {
-  const mix = new Float32Array(Math.ceil(duration * RATE)), wrong = cues.find((c) => !SOUNDS[c.name]);
-  if (wrong) throw new Error(`There is no sound "${wrong.name}". Use one of: ${SOUND_NAMES.join(", ")}.`);
-  cues.forEach((c, n) => { const s = SOUNDS[c.name](random(n * 7919 + 17)), start = Math.round(c.at * RATE); for (let i = 0; i < s.length && start + i < mix.length; i++) mix[start + i] += s[i] * c.gain; });
+export const SOUND_NAMES = [...Object.keys(SOUNDS), ...Object.keys(FILES)];
+
+/** Reads each sound file that the film uses, one time. */
+async function readFiles(cues, folder, ffmpeg) {
+  const read = {};
+  for (const name of new Set(cues.map((c) => c.name).filter((n) => Object.hasOwn(FILES, n)))) {
+    const raw = join(folder, `${name}.raw`);
+    await ffmpeg(["-i", join(SOUND_FOLDER, `${name}.flac`), "-f", "s16le", "-ac", "1", "-ar", String(RATE), raw]);
+    const data = readFileSync(raw);
+    read[name] = Float32Array.from({ length: data.length / 2 }, (_, i) => data.readInt16LE(i * 2) / 32768);
+  }
+  return read;
+}
+
+/** Writes the sounds of the film as a WAV file. */
+async function writeCues(cues, duration, folder, ffmpeg) {
+  const mix = new Float32Array(Math.ceil(duration * RATE)), wrong = cues.find((c) => !SOUND_NAMES.includes(c.name)), file = join(folder, "cues.wav");
+  if (wrong) {
+    const first = wrong.name.split("-")[0], near = Object.keys(FILES).filter((n) => n.startsWith(`${first}-`));
+    throw new Error(`There is no sound "${wrong.name}". ${near.length ? `Near it: ${near.join(", ")}` : `Use one of: ${Object.keys(SOUNDS).join(", ")}, or a name from references/all-sounds.md`}.`);
+  }
+  const files = await readFiles(cues, folder, ffmpeg);
+  // A sound that must start before the film loses its first part.
+  cues.forEach((c, n) => { const s = files[c.name] ?? SOUNDS[c.name](random(n * 7919 + 17)), start = Math.round((c.at - (FILES[c.name] ?? 0)) * RATE); for (let i = Math.max(0, -start); i < s.length && start + i < mix.length; i++) mix[start + i] += s[i] * c.gain; });
   const data = Buffer.alloc(44 + mix.length * 2);
   data.write("RIFF", 0); data.writeUInt32LE(36 + mix.length * 2, 4); data.write("WAVEfmt ", 8); data.writeUInt32LE(16, 16); data.writeUInt16LE(1, 20); data.writeUInt16LE(1, 22);
   data.writeUInt32LE(RATE, 24); data.writeUInt32LE(RATE * 2, 28); data.writeUInt16LE(2, 32); data.writeUInt16LE(16, 34); data.write("data", 36); data.writeUInt32LE(mix.length * 2, 40);
@@ -46,7 +68,7 @@ export async function makeTrack({ cues, duration, music, voice, folder, ffmpeg }
   if (!cues.length && !music && !voice) return null;
   const inputs = [], parts = [], names = [], out = join(folder, "track.wav");
   const add = (file, filter, name) => { inputs.push("-i", file); parts.push(`[${inputs.length / 2 - 1}:a]aresample=${RATE},aformat=channel_layouts=stereo,${filter}[${name}]`); names.push(`[${name}]`); };
-  if (cues.length) add(writeCues(cues, duration, join(folder, "cues.wav")), music || voice ? "volume=0.8" : "anull", "cues");
+  if (cues.length) add(await writeCues(cues, duration, folder, ffmpeg), music || voice ? "volume=0.8" : "anull", "cues");
   if (voice) add(voice, "loudnorm=I=-16:TP=-2:LRA=8,apad", "voice");
   if (music) add(music, `atrim=0:${duration},loudnorm=I=-20:TP=-3:LRA=9,afade=t=in:d=0.3,afade=t=out:st=${Math.max(0, duration - 1.5)}:d=1.5,apad`, "music");
   // The music goes down about 12 dB while the voice speaks, and comes back in the pauses.

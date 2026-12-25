@@ -15,7 +15,7 @@
  *     f.text("#status", "Refunded", 9);                        // changes the words at 9 s
  *     f.class("#row9", "done", 9);                             // adds a class from 9 s
  *     f.video("#take", 12, { from: 3 });                       // plays a recording from its third second
- *     f.sound("whoosh", 8);                                    // click, key, tick, pop, chime, thud, whoosh
+ *     f.sound("whoosh", 8);                                    // click, key, tick, pop, chime, thud, whoosh, and 320 files: references/sounds.md
  *     f.frame((t) => draw(t));                                 // anything else, for each frame
  *   });
  *

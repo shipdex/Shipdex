@@ -1,12 +1,12 @@
 // Makes real pictures and a real video. Skipped when Chrome or FFmpeg is missing.
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
-import { makeTrack } from "../skills/launch-video/scripts/sound.mjs";
+import { FILES, makeTrack } from "../skills/launch-video/scripts/sound.mjs";
 
 const path = (file) => fileURLToPath(new URL(`../skills/${file}`, import.meta.url));
 const node = (file, ...args) => new Promise((done) => execFile(process.execPath, [path(file), ...args], (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr })));
@@ -55,6 +55,28 @@ test("a render has the right size, format and sound, and the video check reads i
   assert.equal(measured.black.length, 0);
   assert.ok(measured.endHold >= 2.5 && measured.endHold <= 4, `the end card holds for ${measured.endHold} s`);
   assert.equal(pictures.length, 3);
+});
+
+test("each sound file exists, and its strong part meets the moment", { skip: !works("ffmpeg") && "FFmpeg is missing" }, async () => {
+  const place = join(folder, "files"), page = readFileSync(path("launch-video/references/sounds.md"), "utf8"); mkdirSync(place);
+  const ffmpeg = async (args) => { const { status, stderr } = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-y", ...args], { encoding: "utf8" }); assert.equal(status, 0, stderr); return { err: stderr }; };
+  const known = Object.keys(FILES), files = readdirSync(path("launch-video/assets/sounds")).filter((f) => f.endsWith(".flac")).map((f) => f.slice(0, -5)), all = readFileSync(path("launch-video/references/all-sounds.md"), "utf8");
+  assert.equal(known.length, 320);
+  assert.deepEqual([...known].sort(), files.sort());
+  for (const name of known) assert.ok(all.includes(`| \`${name}\` |`), `all-sounds.md explains ${name}`);
+  // Each name in the table of sounds.md is a real sound.
+  const names = [...new Set([...page.matchAll(/`([a-z]+(?:-[a-z0-9]+)+)`/g)].map((m) => m[1]).filter((n) => n !== "launch-video"))];
+  assert.ok(names.length > 40);
+  for (const name of names) assert.ok(known.includes(name), `sounds.md names ${name}`);
+  const samples = async (cues, duration) => { const wav = readFileSync(await makeTrack({ cues, duration, folder: place, ffmpeg })), start = wav.indexOf("data") + 8; return Array.from({ length: (wav.length - start) >> 2 }, (_, i) => Math.abs(wav.readInt16LE(start + i * 4))); };
+  const some = names.filter((_, i) => i % 5 === 0), track = await samples(some.map((name, i) => ({ name, at: 3 + i * 6, gain: 1 })), some.length * 6 + 3);
+  some.forEach((name, i) => assert.ok(track.slice((i * 6 + 2.7) * 48000, (i * 6 + 3.3) * 48000).some((v) => v > 300), `${name} is heard at its moment`));
+  const riser = await samples([{ name: "riser-1s-soft", at: 3, gain: 1 }], 5), loudest = riser.indexOf(riser.reduce((a, b) => Math.max(a, b))) / 48000;
+  assert.ok(Math.abs(loudest - 3) < 0.15, `the riser is loudest at ${loudest} s`);
+  const early = await samples([{ name: "riser-1s-soft", at: 0.2, gain: 1 }], 1);
+  assert.ok(Math.max(...early.slice(0, 4800)) > 300, "a riser near the start loses its first part");
+  await assert.rejects(makeTrack({ cues: [{ name: "boing", at: 0, gain: 1 }], duration: 1, folder: place, ffmpeg }), /There is no sound "boing"/);
+  await assert.rejects(makeTrack({ cues: [{ name: "riser-9s", at: 0, gain: 1 }], duration: 1, folder: place, ffmpeg }), /Near it: .*riser-1s-soft/);
 });
 
 test("the music goes down while the voice speaks, and the film has the right volume", { skip: !works("ffmpeg") && "FFmpeg is missing" }, async () => {

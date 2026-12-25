@@ -80,10 +80,16 @@ node Shipdex/skills/launch-video/scripts/render.mjs Shipdex/skills/launch-video/
 
 You get a 28 second sample film for a made-up product. Then change `film.html`. All commands are at the top of [`film.js`](skills/launch-video/assets/film.js).
 
+## Sound effects
+
+The film maker has 320 sound effects, and [a table with the best sound for each moment](skills/launch-video/references/sounds.md).
+
+**Source:** all 320 are from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit). Thank you! Their license is [CC0](skills/launch-video/assets/sounds/LICENSE): you can use them in your film and in ads, and credit is not necessary. [What we changed](skills/launch-video/assets/sounds/SOURCE.md).
+
 ## Limits
 
 - An agent cannot hear your film. Listen to it once before you post.
-- The film maker is for screens, text, cursor, camera moves and simple sounds. For 3D or a computer voice, the skill tells the agent which other tool to use.
+- The film maker is for screens, text, cursor, camera moves and sound effects. For 3D or a computer voice, the skill tells the agent which other tool to use.
 - The skills use only facts that the agent finds or that you give. If you have no proof for a number, the number does not go on the screen.
 
 ## Change the skills
@@ -94,4 +100,4 @@ node --test
 
 The tests check the format of the skills, every link, every example script, the three checkers and a real render. In [`evals/`](evals) there are test cases for the skills themselves. Run them with `claude plugin eval . --scaffold --allow-tools Write Edit Bash`. This uses real model runs, and they cost money.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE).

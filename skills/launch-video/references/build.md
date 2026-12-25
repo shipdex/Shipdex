@@ -137,7 +137,9 @@ A voice is your choice. It did not help or hurt when the same company tried both
 node <skill>/scripts/render.mjs launch-video/film/film.html --voice voice.wav --music track.mp3 --out launch-video/launch.mp4
 ```
 
-The film maker sets the levels. The music goes down while the voice speaks and comes back in the pauses. The film plays at −14 LUFS and the music fades out at the end. The clicks and key sounds of `film.js` are added too. Use `--no-sound` to turn all sound off.
+The film maker sets the levels. The music goes down while the voice speaks and comes back in the pauses. The film plays at −14 LUFS and the music fades out at the end. The sounds of `film.js` are added too. Use `--no-sound` to turn all sound off.
+
+**Sound effects.** The film maker has 320 sound files, from [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit). Everyone can use them, also in ads. Read [sounds.md](sounds.md): it gives the best sound for each moment.
 
 ## HyperFrames and Remotion
 
@@ -145,7 +147,7 @@ Stay with the bundled film maker for screens, text, cursor, camera and simple so
 
 | You need | Use |
 |---|---|
-| A computer voice, captions in time with the words, a library of sounds, 3D, special transitions | [HyperFrames](https://github.com/heygen-com/hyperframes): `npx skills add heygen-com/hyperframes`, then start with its `hyperframes` skill |
+| A computer voice, captions in time with the words, 3D, special transitions | [HyperFrames](https://github.com/heygen-com/hyperframes): `npx skills add heygen-com/hyperframes`, then start with its `hyperframes` skill |
 | React components of the product, or one film with a hundred versions from data | [Remotion](https://www.remotion.dev): `npx skills add remotion-dev/skills`. Some companies need a paid licence. Tell the user |
 
 The script, the storyboard, the three pictures and the final check stay the same with every tool. Ask the user before you install anything.
