@@ -107,4 +107,6 @@ node --test
 
 The tests check the format of the skills, every link, every example script, the three checkers, the music and a real render. In [`evals/`](evals) there are test cases for the skills themselves. Run them with `claude plugin eval . --scaffold --allow-tools Write Edit Bash`. This uses real model runs, and they cost money.
 
+Website: https://shipdex.io/
+
 [MIT license](LICENSE).
