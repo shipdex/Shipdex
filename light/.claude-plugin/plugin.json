@@ -1,0 +1,19 @@
+{
+  "name": "shipdex",
+  "version": "1.2.0",
+  "description": "Six text-only skills that plan a launch video for a SaaS or AI product: idea, script, storyboard, review and post. Built on measurements of 907 real launch videos.",
+  "author": {
+    "name": "Shipdex"
+  },
+  "homepage": "https://shipdex.io",
+  "repository": "https://github.com/shipdex/Shipdex",
+  "license": "MIT",
+  "keywords": [
+    "launch video",
+    "product video",
+    "demo video",
+    "script",
+    "storyboard",
+    "launch post"
+  ]
+}
